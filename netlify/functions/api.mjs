@@ -1,7 +1,9 @@
-import mongoose from "mongoose";
 import serverless from "serverless-http";
 import { createApp } from "../../server/src/app.js";
-import { connectDB } from "../../server/src/config/db.js";
+import {
+  connectDB,
+  isDBConnected,
+} from "../../server/src/config/db.js";
 
 const app = createApp();
 const expressHandler = serverless(app);
@@ -9,12 +11,11 @@ const expressHandler = serverless(app);
 let connectionPromise = null;
 
 async function ensureDatabaseConnection() {
-  if (mongoose.connection.readyState === 1) return;
+  if (isDBConnected()) return;
 
   if (!connectionPromise) {
-    connectionPromise = connectDB().catch((error) => {
+    connectionPromise = connectDB().finally(() => {
       connectionPromise = null;
-      throw error;
     });
   }
 
